@@ -24,17 +24,15 @@ function Button({ text, textColor, bgColor, w, h }) {
 export default function UserProfile() {
 
   const [user, setUser] = useState(null);
-  
+
   useEffect(() => {
     async function checkUser() {
-      const res = await fetch("https://bookish-cod-rq5jpjqvjg524p6-5001.app.github.dev/me", {
-      credentials: "include"
+      const res = await fetch("/api/me", {
+        credentials: "include"
       });
 
       const data = await res.json();
       setUser(data);
-      console.log(data);
-
       if (!res.ok) {
         // not logged in → redirect
         window.location.href = "/login";
@@ -43,10 +41,17 @@ export default function UserProfile() {
 
     checkUser();
   }, []);
+  const reviews = user?.reviews || [];
+  const averageRating = reviews.length
+    ? (reviews.reduce((sum, review) => sum + Number(review.rating), 0) / reviews.length).toFixed(1)
+    : "-";
+
+  if (!user) return <div className="min-h-screen bg-red-200 p-10 text-center text-gray-700">Loading profile...</div>;
+
   return (
     <div className="min-h-screen bg-red-200 font-sans flex justify-center py-10 px-4">
       <main className="relative w-full max-w-4xl bg-white rounded-xl shadow-lg p-8 flex flex-col gap-8">
-        
+
         {/* CLOSE BUTTON */}
         <Link href="/" className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition">
           <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -64,7 +69,7 @@ export default function UserProfile() {
           <div className="flex flex-col gap-2 text-center sm:text-left">
             <h1 className="text-3xl font-bold text-gray-900">{user?.username}</h1>
             <p className="text-gray-600 max-w-md">
-              Enter Bio Here
+              {user.email}
             </p>
           </div>
         </div>
@@ -72,16 +77,16 @@ export default function UserProfile() {
         {/* REVIEW SUMMARY */}
         <div className="flex flex-wrap justify-between gap-4 bg-gray-50 rounded-xl p-6">
           <div className="flex flex-col items-center">
-            <span className="text-2xl font-bold text-gray-900">_</span>
+            <span className="text-2xl font-bold text-gray-900">{reviews.length}</span>
             <span className="text-gray-600 ">Reviews Written</span>
           </div>
           <div className="flex flex-col items-center">
-            <span className="text-2xl font-bold text-gray-900">_</span>
+            <span className="text-2xl font-bold text-gray-900">{averageRating}</span>
             <span className="text-gray-600">Average Rating</span>
           </div>
           <div className="flex flex-col items-center">
-            <span className="text-2xl font-bold text-yellow-500">_</span>
-            <span className="text-gray-600">Badges/Achievements</span>
+            <span className="text-2xl font-bold text-yellow-500">{new Set(reviews.map((review) => review.category)).size}</span>
+            <span className="text-gray-600">Categories Reviewed</span>
           </div>
         </div>
 
@@ -89,15 +94,14 @@ export default function UserProfile() {
         <div>
           <h2 className="text-2xl font-semibold text-gray-900 mb-4">Recent Reviews</h2>
           <div className="flex flex-col gap-4">
-            {[1, 2, 3].map((review) => (
-              <div key={review} className="bg-gray-50 p-4 rounded-xl shadow-sm hover:shadow-md transition">
+            {reviews.length === 0 ? <p className="text-gray-600">You have not written any reviews yet.</p> : reviews.map((review) => (
+              <div key={review.id} className="bg-gray-50 p-4 rounded-xl shadow-sm hover:shadow-md transition">
                 <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-semibold text-gray-900">Review Title #{review}</h3>
-                  <span className="text-yellow-400 font-bold">_</span>
+                  <h3 className="font-semibold text-gray-900">{review.title}</h3>
+                  <span className="text-yellow-400 font-bold">{"★".repeat(review.rating)}</span>
                 </div>
-                <p className="text-gray-600">
-                  This is a short snippet of the review content to give readers a quick idea of the opinion...
-                </p>
+                <p className="text-sm text-gray-500">{review.company}</p>
+                <p className="text-gray-600">{review.content}</p>
               </div>
             ))}
           </div>
@@ -107,7 +111,7 @@ export default function UserProfile() {
         <div>
           <h2 className="text-2xl font-semibold text-gray-900 mb-2">Favorite Categories</h2>
           <div className="flex flex-wrap gap-2">
-            {["1", "2", "3"].map((cat) => (
+            {[...new Set(reviews.map((review) => review.category))].map((cat) => (
               <span key={cat} className="px-4 py-2 bg-blue-100 text-blue-800 rounded-full font-medium">
                 {cat}
               </span>
@@ -139,8 +143,8 @@ export default function UserProfile() {
           </div>
         </div>
 
-        <div className = "flex flex-col gap-4 text-base font-medium sm:flex-row justify-center pt-6">
-            <Button text="Edit Profile" textColor="black" bgColor="gray-200" w="50" h="12"></Button>
+        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row justify-center pt-6">
+          <Button text="Edit Profile" textColor="black" bgColor="gray-200" w="50" h="12"></Button>
         </div>
       </main>
     </div>

@@ -17,15 +17,12 @@ export default function Home() {
     setMessage("Loading...");
 
     try {
-      const res = await fetch(
-        "https://bookish-cod-rq5jpjqvjg524p6-5001.app.github.dev/login",
-        {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
-        }
-      );
+      const res = await fetch("/api/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
 
       const data = await res.json();
 
@@ -35,7 +32,7 @@ export default function Home() {
       }
 
       setMessage("Login successful");
-      router.push("/profile");
+      router.push("/Categories");
 
     } catch (err) {
       console.error("FETCH ERROR:", err);

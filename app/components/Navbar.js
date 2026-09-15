@@ -9,6 +9,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const [showSettingsPopup, setShowSettingsPopup] = useState(false);
   const [isPublic, setIsPublic] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Convert pathname to readable page name
   const getPageName = () => {
@@ -28,60 +29,65 @@ export default function Navbar() {
   };
 
   async function handleLogout() {
-    await fetch("/logout", {
+    await fetch("/api/logout", {
       method: "POST",
       credentials: "include",
     });
     router.push("/login");
-    
+
   }
 
   return (
-    <div className="w-full flex justify-between items-center px-6 py-4 bg-black text-white">
-      {/* LEFT */}
-      <Link href="/">
-        <img
-          src="/Critiq.svg"
-          alt="critiq.js logo"
-          width={100}
-          height={30}
-          className="bg-white p-3 hover:scale-105 rounded-lg px-2"
-        />
-      </Link>
+    <header className="relative z-40 w-full bg-black text-white">
+      <div className="flex min-h-20 w-full items-center gap-4 px-4 py-3 sm:gap-8 sm:px-8 lg:px-12">
+        {/* LEFT */}
+        <Link href="/" className="shrink-0" aria-label="Critiq home">
+          <img
+            src="/Critiq.svg"
+            alt="critiq.js logo"
+            width={100}
+            height={30}
+            className="h-10 w-auto rounded-lg bg-white px-2 py-1 transition-transform hover:scale-105"
+          />
+        </Link>
         {/* Page Name */}
-        <div className="absolute left-1/2 transform -translate-x-1/2 text-xl font-bold text-white px-3 py-2 bg-gradient-to-br from-white/20 to-white/5 backdrop-blur-lg border border-white/90 rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.37)]">
+        <div className="hidden min-w-0 flex-1 text-center text-lg font-bold sm:block md:text-xl">
           {getPageName()}
         </div>
-      {/* RIGHT */}
-      <div className="flex gap-8 items-center font-bold relative">
-        <Link href="/Categories" className="px-0 py-2 hover:scale-115 hover:text-red-500 text-white rounded">
-        Dashboard
-        </Link>
-        
-        <Link href="/profile" className="px-3 py-2 hover:scale-115 hover:text-red-500 text-white rounded">
-          Profile
-        </Link>
+        <button type="button" className="rounded border border-white/30 px-3 py-2 text-sm sm:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen}>
+          Menu
+        </button>
+        {/* RIGHT */}
+        <nav className={`${menuOpen ? "absolute left-4 right-4 top-18 flex" : "hidden"} flex-col gap-2 rounded-lg bg-black p-4 font-bold sm:static sm:flex sm:flex-row sm:items-center sm:justify-end sm:gap-3 sm:p-0`}>
+          <Link href="/" className="rounded px-3 py-2 hover:text-red-400 sm:hidden" onClick={() => setMenuOpen(false)}>
+            Home
+          </Link>
+          <Link href="/Categories" className="rounded px-3 py-2 hover:text-red-400">
+            Dashboard
+          </Link>
 
-              <div className="relative">
-              <button
-                onClick={() => {
-                setShowSettingsPopup(!showSettingsPopup);
-              }}
+          <Link href="/profile" className="rounded px-3 py-2 hover:text-red-400" onClick={() => setMenuOpen(false)}>
+            Profile
+          </Link>
+
+          <div className="relative">
+            <button
+              onClick={() => router.push("/settings")}
               className="px-0 py-2 hover:scale-115 hover:text-red-500 text-white rounded"
             >
               Settings
             </button>
 
             {showSettingsPopup && (
-              <div 
+              <div
                 className="fixed inset-0 flex items-center justify-center bg-red-200 bg-opacity-30 z-50 backdrop-blur-sm"
                 onClick={() => setShowSettingsPopup(false)}
               >
-                <div 
+                <div
                   className="max-h-screen bg-white rounded-xl shadow-lg p-8 flex flex-col gap-8 overflow-y-auto w-full max-w-4xl"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  
+
                   {/* Settings */}
                   <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
 
@@ -112,16 +118,14 @@ export default function Navbar() {
                   {/* Public or Private */}
                   <button
                     onClick={() => setIsPublic(!isPublic)}
-                    className={`relative w-36 h-9 rounded-full transition-colors duration-300 ${
-                      isPublic ? "bg-gray-500" : "bg-red-500"
-                    }`}
+                    className={`relative w-36 h-9 rounded-full transition-colors duration-300 ${isPublic ? "bg-gray-500" : "bg-red-500"
+                      }`}
                     aria-label="Toggle profile visibility"
                   >
                     {/* Toggle Button */}
                     <span
-                      className={`absolute top-1 w-16 h-7 bg-black rounded-full shadow transition-transform duration-300 ${
-                        isPublic ? "translate-x-[-4.25rem]" : "translate-x-1"
-                      }`}
+                      className={`absolute top-1 w-16 h-7 bg-black rounded-full shadow transition-transform duration-300 ${isPublic ? "translate-x-[-4.25rem]" : "translate-x-1"
+                        }`}
                     />
 
                     {/* Labels */}
@@ -134,7 +138,7 @@ export default function Navbar() {
                   </button>
 
                   {/* CLOSE BUTTON */}
-                  <button 
+                  <button
                     onClick={() => setShowSettingsPopup(false)}
                     className="w-full bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"
                   >
@@ -146,11 +150,12 @@ export default function Navbar() {
           </div>
           <button
             onClick={handleLogout}
-            className="bg-red-500 px-4 hover:scale-115 hover:text-zinc-950 py-2 rounded"
-        >
-          Logout
-        </button>
+            className="rounded bg-red-500 px-4 py-2 sm:ml-2 hover:bg-red-400 hover:text-black"
+          >
+            Logout
+          </button>
+        </nav>
       </div>
-    </div>
+    </header>
   );
 }

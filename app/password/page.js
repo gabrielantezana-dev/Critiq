@@ -1,22 +1,26 @@
-import clsx from "clsx";
+'use client';
+
 import Link from 'next/link';
-function Button({text, textColor, bgColor, w, h})
-{
-  return (<button className={clsx(`mr-8 h-${h} w-${w} rounded-full bg-${bgColor} px-5 text-${textColor} transition-colors md:w-[158px]`)}>{text}</button>)
-}
+import { useState } from "react";
 
 export default function Home() {
+  const [message, setMessage] = useState("");
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    setMessage("If an account exists for that email, reset instructions will be sent.");
+  }
   return (
     <div className="flex min-h-screen items-center justify-center bg-red-200 font-sans">
       <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-center py-32 px-16 bg-white">
         <div className="flex w-full max-w-3xl flex-col items-center py-10 px-10 bg-white sm:items-center">
           <img
-            className = "rounded-lg p-2"
+            className="rounded-lg p-2"
             src="/Critiq.svg"
             alt="critiq.js logo"
             width={100}
             height={30}
-          />   
+          />
         </div>
         <div className="flex flex-col items-center gap-6 text-center">
           <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black">
@@ -25,7 +29,7 @@ export default function Home() {
           <h2 className="max-w-xs text-lg font-normal leading-7 tracking-tight text-black">
             Enter your email address below and we will send you a link to reset your password.
           </h2>
-          <form className="flex flex-col gap-4 w-full max-w-md">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full max-w-md">
             <input
               type="email"
               placeholder="Email"
@@ -38,6 +42,7 @@ export default function Home() {
             >
               Send Reset Link
             </button>
+            {message && <p className="text-sm text-gray-600">{message}</p>}
           </form>
         </div>
         <div className="m-8 flex flex-col gap-4 text-base font-medium sm:flex-row justify-center">

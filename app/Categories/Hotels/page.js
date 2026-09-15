@@ -43,18 +43,15 @@ function CategoryCard({ imageSrc, title, description, rating }) {
   );
 }
 
-export default function Home() {
-  // 🔥 helper so you don’t repeat yourself
-  const CardLink = ({ imageSrc, title, rating }) => (
+function CardLink({ imageSrc, title, rating }) {
+  return (
     <Link href={`/Categories/review?name=${encodeURIComponent(title)}`}>
-      <CategoryCard
-        imageSrc={imageSrc}
-        title={title}
-        rating={rating}
-      />
+      <CategoryCard imageSrc={imageSrc} title={title} rating={rating} />
     </Link>
   );
+}
 
+export default function Home() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-red-200 font-sans">
       <main className="flex-5 min-h-screen w-full flex-col items-center bg-white">
