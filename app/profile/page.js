@@ -1,148 +1,158 @@
 "use client";
 
-import clsx from "clsx";
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
-
-// Reusable Button Component
-function Button({ text, textColor, bgColor, w, h }) {
-  return (
-    <button
-      className={clsx(
-        `h-${h}`,
-        `w-${w}`,
-        `rounded-full bg-${bgColor}`,
-        `px-6 text-${textColor}`,
-        "transition-colors hover:brightness-110"
-      )}
-    >
-      {text}
-    </button>
-  );
-}
+import { useRouter } from "next/navigation";
+import Navbar from "@/app/components/Navbar";
 
 export default function UserProfile() {
 
   const [user, setUser] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const router = useRouter();
   
   useEffect(() => {
+    let active = true;
     async function checkUser() {
-      const res = await fetch("https://bookish-cod-rq5jpjqvjg524p6-5001.app.github.dev/me", {
-      credentials: "include"
-      });
+      try {
+        const response = await fetch("/api/me");
+        const data = await response.json();
+        if (!response.ok) {
+          router.replace("/login");
+          return;
+        }
+        if (!active) return;
+        setUser(data);
 
-      const data = await res.json();
-      setUser(data);
-      console.log(data);
-
-      if (!res.ok) {
-        // not logged in → redirect
-        window.location.href = "/login";
+        const reviewsResponse = await fetch("/api/profile");
+        const reviewData = await reviewsResponse.json();
+        if (!reviewsResponse.ok) throw new Error(reviewData.error || "Your reviews could not be loaded.");
+        if (active) setReviews(reviewData);
+      } catch (requestError) {
+        if (active) setError(requestError.message || "Your profile could not be loaded.");
+      } finally {
+        if (active) setLoading(false);
       }
     }
 
     checkUser();
-  }, []);
-  return (
-    <div className="min-h-screen bg-red-200 font-sans flex justify-center py-10 px-4">
-      <main className="relative w-full max-w-4xl bg-white rounded-xl shadow-lg p-8 flex flex-col gap-8">
-        
-        {/* CLOSE BUTTON */}
-        <Link href="/" className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition">
-          <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </Link>
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
-        {/* PROFILE HEADER */}
-        <div className="flex flex-col sm:flex-row items-center gap-6">
-          <img
-            src="/profileImage.svg"
-            alt="User Avatar"
-            className="w-32 h-32 rounded-full border-5 border-gray-300"
-          />
-          <div className="flex flex-col gap-2 text-center sm:text-left">
-            <h1 className="text-3xl font-bold text-gray-900">{user?.username}</h1>
-            <p className="text-gray-600 max-w-md">
-              Enter Bio Here
+  if (loading) {
+    return (
+      <>
+        <Navbar />
+        <main className="mx-auto max-w-5xl px-5 py-12">
+          <div className="h-56 animate-pulse rounded-3xl bg-zinc-100" aria-label="Loading profile" />
+        </main>
+      </>
+    );
+  }
+
+  if (error) {
+    return (
+      <>
+        <Navbar />
+        <main className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center px-5 py-12 text-center">
+          <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>
+          <button type="button" onClick={() => window.location.reload()} className="mt-5 inline-flex h-11 items-center rounded-full bg-zinc-950 px-5 font-semibold text-white hover:bg-zinc-800">
+            Try again
+          </button>
+        </main>
+      </>
+    );
+  }
+
+  const joinedDate = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString(undefined, { month: "long", year: "numeric" })
+    : "";
+
+  return (
+    <>
+      <Navbar />
+      <main className="mx-auto min-h-[78vh] max-w-6xl px-5 py-10 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-red-600">Your Critiq</p>
+            <h1 className="mt-2 text-4xl font-semibold tracking-tight text-zinc-950">Your profile</h1>
+          </div>
+          <Link href="/settings" className="inline-flex h-11 items-center rounded-full border border-zinc-300 px-5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50">Edit profile</Link>
+        </div>
+
+        {error && <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
+
+        <section className="mt-8 flex flex-wrap items-center gap-5 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-red-50 text-3xl font-semibold text-red-600" aria-hidden="true">
+            {user?.username?.charAt(0)?.toUpperCase() || "C"}
+          </div>
+          <div>
+            <h2 className="text-2xl font-semibold text-zinc-950">{user?.username || "Critiq member"}</h2>
+            <p className="mt-1 text-zinc-600">{user?.email}</p>
+            <p className="mt-2 text-sm text-zinc-500">{joinedDate ? `Member since ${joinedDate}` : "Critiq member"}</p>
+          </div>
+        </section>
+
+        <section aria-label="Review statistics" className="mt-5 grid gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+            <p className="text-sm text-zinc-500">Reviews published</p>
+            <p className="mt-2 text-3xl font-semibold text-zinc-950">{reviews.length}</p>
+          </div>
+          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+            <p className="text-sm text-zinc-500">Your average rating</p>
+            <p className="mt-2 text-3xl font-semibold text-zinc-950">
+              {reviews.length ? (reviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviews.length).toFixed(1) : "—"}
+              {reviews.length > 0 && <span className="ml-1 text-lg text-amber-500" aria-hidden="true">★</span>}
             </p>
           </div>
-        </div>
+          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+            <p className="text-sm text-zinc-500">Categories reviewed</p>
+            <p className="mt-2 text-3xl font-semibold text-zinc-950">{new Set(reviews.map((review) => review.category).filter(Boolean)).size}</p>
+          </div>
+        </section>
 
-        {/* REVIEW SUMMARY */}
-        <div className="flex flex-wrap justify-between gap-4 bg-gray-50 rounded-xl p-6">
-          <div className="flex flex-col items-center">
-            <span className="text-2xl font-bold text-gray-900">_</span>
-            <span className="text-gray-600 ">Reviews Written</span>
+        <section className="mt-10">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-zinc-500">Your contributions</p>
+              <h2 className="mt-1 text-2xl font-semibold text-zinc-950">Recent reviews</h2>
+            </div>
+            <Link href="/Categories" className="text-sm font-semibold text-red-600 hover:underline">Find a place to review →</Link>
           </div>
-          <div className="flex flex-col items-center">
-            <span className="text-2xl font-bold text-gray-900">_</span>
-            <span className="text-gray-600">Average Rating</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <span className="text-2xl font-bold text-yellow-500">_</span>
-            <span className="text-gray-600">Badges/Achievements</span>
-          </div>
-        </div>
-
-        {/* RECENT REVIEWS */}
-        <div>
-          <h2 className="text-2xl font-semibold text-gray-900 mb-4">Recent Reviews</h2>
-          <div className="flex flex-col gap-4">
-            {[1, 2, 3].map((review) => (
-              <div key={review} className="bg-gray-50 p-4 rounded-xl shadow-sm hover:shadow-md transition">
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-semibold text-gray-900">Review Title #{review}</h3>
-                  <span className="text-yellow-400 font-bold">_</span>
-                </div>
-                <p className="text-gray-600">
-                  This is a short snippet of the review content to give readers a quick idea of the opinion...
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* FAVORITE CATEGORIES */}
-        <div>
-          <h2 className="text-2xl font-semibold text-gray-900 mb-2">Favorite Categories</h2>
-          <div className="flex flex-wrap gap-2">
-            {["1", "2", "3"].map((cat) => (
-              <span key={cat} className="px-4 py-2 bg-blue-100 text-blue-800 rounded-full font-medium">
-                {cat}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* SOCIAL / CONTACT LINKS */}
-        <div>
-          <h2 className="text-2xl font-semibold text-gray-900 mb-2">Connect</h2>
-          <div className="flex gap-4">
-            <Link href="#" className="text-gray-600 hover:text-blue-600 transition">
-              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2s9 5 20 5a9.5 9.5 0 00-9-5.5c4.75 2.25 7-7 7-7" />
-              </svg>
-            </Link>
-            <Link href="#" className="text-gray-600 hover:text-pink-600 transition">
-              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                <path d="M16 11.37A4 4 0 1112.63 8" fill="white" />
-                <circle cx="17.5" cy="6.5" r="1.5" fill="white" />
-              </svg>
-            </Link>
-            <Link href="#" className="text-gray-600 hover:text-gray-900 transition">
-              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
-              </svg>
-            </Link>
-          </div>
-        </div>
-
-        <div className = "flex flex-col gap-4 text-base font-medium sm:flex-row justify-center pt-6">
-            <Button text="Edit Profile" textColor="black" bgColor="gray-200" w="50" h="12"></Button>
-        </div>
+          {reviews.length === 0 ? (
+            <div className="mt-5 rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center">
+              <h3 className="font-semibold text-zinc-900">Your first review starts here</h3>
+              <p className="mt-2 text-sm text-zinc-600">Tell the community about a place you know well.</p>
+              <Link href="/Categories" className="mt-5 inline-flex h-11 items-center rounded-full bg-red-500 px-5 font-semibold text-white hover:bg-red-600">Explore categories</Link>
+            </div>
+          ) : (
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              {reviews.slice(0, 6).map((review) => (
+                <Link
+                  key={review.id}
+                  href={`/Categories/review?name=${encodeURIComponent(review.company)}&category=${encodeURIComponent(review.category || "Places")}`}
+                  className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:border-red-200 hover:shadow-md"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-red-600">{review.category}</p>
+                      <h3 className="mt-1 font-semibold text-zinc-950">{review.title}</h3>
+                      <p className="mt-1 text-sm text-zinc-500">{review.company}</p>
+                    </div>
+                    <span className="shrink-0 text-amber-500" aria-label={`${review.rating} out of 5 stars`}>{"★".repeat(Number(review.rating || 0))}</span>
+                  </div>
+                  <p className="mt-4 line-clamp-3 text-sm leading-6 text-zinc-600">{review.content}</p>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
       </main>
-    </div>
+    </>
   );
 }

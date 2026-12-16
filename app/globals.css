@@ -1,48 +1,47 @@
 @import "tailwindcss";
 
-/* Base colors (light mode only) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #fafafa;
+  --foreground: #18181b;
 }
 
-/* Apply globally */
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   margin: 0;
   padding: 0;
 }
 
-/* Prevent horizontal scrolling issues */
-html, body {
+html,
+body {
+  min-height: 100%;
   overflow-x: hidden;
 }
 
-/* Animations (unchanged) */
-@keyframes scrollUp {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(-50%);
-  }
+::selection {
+  background: #fecaca;
+  color: #18181b;
 }
 
-.animate-scrollUp {
-  animation: scrollUp 100s linear infinite;
+button,
+input,
+textarea {
+  font: inherit;
 }
 
-@keyframes scrollDown {
-  0% {
-    transform: translateY(-50%);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-  100% {
-    transform: translateY(0);
-  }
-}
-
-.animate-scrollDown {
-  animation: scrollDown 30s linear infinite;
 }

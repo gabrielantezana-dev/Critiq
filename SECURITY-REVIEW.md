@@ -16,7 +16,7 @@
 - Authentication tokens are stored in HTTP-only, secure-in-production, SameSite cookies.
 - The reviews API verifies the authenticated Supabase user before accepting a review.
 - Review input is validated for title, content, place name, category, and rating.
-- Legacy plaintext-password, raw-ID session, and credential-logging server code remains in `server/` and must not be started or deployed.
+- The legacy `server/` implementation has been removed.
 
 ## Recommended Follow-up
 

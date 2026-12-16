@@ -1,97 +1,36 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
 import Navbar from "../components/Navbar";
+import { categories } from "@/lib/places";
 
-function CategoryCard({imageSrc, title, description})
-{
+export default function CategoriesPage() {
   return (
-    <div className="w-80 h-[18rem] rounded-3xl overflow-hidden shadow-lg ring-3 ring-gray-500 cursor-pointer transition-transform hover:scale-[1.05] duration-200 hover:brightness-75 flex flex-col">
-      <img
-        src={imageSrc}
-        alt={`${title} Image`}
-        className="w-full h-48 object-cover"
-      />
-
-      <div className="flex-1 px-6 py-4 flex flex-col">
-        <div className="font-bold text-xl mb-2">{title}</div>
-        <p className="text-gray-700 text-base flex-1">
-          {description}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-export default function Home() {
-  return (
-    
-    <div className="flex min-h-screen items-center justify-center bg-red-200 font-sans">
-      {/*Main stuff*/}
-      <main className="flex-5 min-h-screen w-full flex-col items-center justify-top bg-white">
-        <Navbar />
-        
-        <div className="flex flex-col items-center gap-0 text-center">
-
-          <div className="flex flex-wrap items-center justify-center gap-4 mt-7 mx-5">
-            <Link href="/Categories/Hotels">
-              <div>
-                {/*Card 1*/}
-                <div>
-                  <CategoryCard
-                    imageSrc="/HotelCard.svg"
-                    title="Hotels"
-                    description="Hotel Del Coronado, San Diego"
-                  />
-                </div>
-              </div>
+    <>
+      <Navbar />
+      <main className="mx-auto min-h-[70vh] max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-red-600">The Critiq guide</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-zinc-950 sm:text-5xl">What are you in the mood for?</h1>
+          <p className="mt-4 text-lg leading-8 text-zinc-600">Choose a category to explore places and read community reviews.</p>
+        </div>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {categories.map((category) => (
+            <Link
+              href={`/Categories/${category.slug}`}
+              key={category.slug}
+              className="group flex min-h-56 items-center gap-6 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-red-200 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+            >
+              <Image src={category.image} alt="" width={100} height={100} className="h-24 w-24 shrink-0 object-contain" />
+              <span>
+                <span className="block text-2xl font-semibold text-zinc-950">{category.title}</span>
+                <span className="mt-2 block text-sm leading-6 text-zinc-600">{category.description}</span>
+                <span className="mt-4 block text-sm font-semibold text-red-600">Explore <span aria-hidden="true">→</span></span>
+              </span>
             </Link>
-            
-            {/*restaurant card*/}
-            <Link href ="/Categories/Restaurants">
-              <div>
-                <CategoryCard
-                  imageSrc="/RestaurantCard.svg"
-                  title="Restaurants"
-                  description="Amara At Paraiso, Miami"
-                />
-              </div>
-            </Link>
-
-            {/*park card*/}
-            <Link href ="/Categories/Parks">
-              <div>
-                <CategoryCard
-                  imageSrc="/ParkCard.svg"
-                  title="Parks"
-                  description="Central Park, New York City"
-                />
-              </div>
-            </Link>
-          </div>
-
-          {/*Second Row*/}
-          <div className="flex flex-wrap items-center justify-center gap-4 mt-7 mx-5">
-            {/*gym card*/}
-            <div>
-              <CategoryCard
-                imageSrc="/GymCard.svg"
-                title="Gyms"
-                description="Planet Fitness, Los Angeles"
-              />
-            </div>  
-
-            {/*museum card*/}
-            <div>
-              <CategoryCard
-                imageSrc="/MuseumCard.svg"
-                title="Museums"
-                description="Wadsworth Anthenem, Hartford "
-              />
-            </div>  
-          </div>
+          ))}
         </div>
       </main>
-    </div>
+      <footer className="border-t border-zinc-200 px-5 py-6 text-center text-sm text-zinc-500">Choose a place, share what you think, and help someone else decide.</footer>
+    </>
   );
 }

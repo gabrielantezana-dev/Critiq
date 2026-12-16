@@ -1,60 +1,55 @@
-import clsx from "clsx";
-import Link from 'next/link';
-function Button({text, textColor, bgColor, w, h})
-{
-  return (<button className={clsx(`mr-8 h-${h} w-${w} rounded-full bg-${bgColor} px-5 text-${textColor} transition-colors md:w-[158px]`)}>{text}</button>)
-}
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { useState } from "react";
+import Navbar from "@/app/components/Navbar";
+
+export default function PasswordPage() {
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function sendResetLink(event) {
+    event.preventDefault();
+    setMessage("");
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/password-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to send a reset email.");
+      setMessage(data.message || "If an account exists for this email, a reset link has been sent.");
+    } catch (requestError) {
+      setError(requestError.message || "Unable to send a reset email.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-red-200 font-sans">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-center py-32 px-16 bg-white">
-        <div className="flex w-full max-w-3xl flex-col items-center py-10 px-10 bg-white sm:items-center">
-          <img
-            className = "rounded-lg p-2"
-            src="/Critiq.svg"
-            alt="critiq.js logo"
-            width={100}
-            height={30}
-          />   
-        </div>
-        <div className="flex flex-col items-center gap-6 text-center">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black">
-            Forgot Password?
-          </h1>
-          <h2 className="max-w-xs text-lg font-normal leading-7 tracking-tight text-black">
-            Enter your email address below and we will send you a link to reset your password.
-          </h2>
-          <form className="flex flex-col gap-4 w-full max-w-md">
-            <input
-              type="email"
-              placeholder="Email"
-              className="h-12 px-4 rounded-full border border-zinc-300 bg-white text-black"
-              required
-            />
-            <button
-              type="submit"
-              className="h-12 w-full rounded-full bg-red-500 px-5 text-white transition-colors hover:bg-red-600"
-            >
-              Send Reset Link
-            </button>
+    <>
+      <Navbar />
+      <main className="flex min-h-[78vh] items-center justify-center px-5 py-12">
+        <section className="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-7 shadow-lg sm:p-9">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-red-600">Account recovery</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-zinc-950">Reset your password</h1>
+          <p className="mt-3 leading-7 text-zinc-600">Enter your account email. If an account exists, we’ll send a secure reset link.</p>
+          <form onSubmit={sendResetLink} className="mt-7 space-y-4">
+            <label htmlFor="reset-email" className="block text-sm font-medium text-zinc-800">Email address</label>
+            <input id="reset-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="w-full rounded-xl border border-zinc-300 px-4 py-3" />
+            {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+            {message && <p role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-800">{message}</p>}
+            <button type="submit" disabled={loading} className="h-12 w-full rounded-full bg-red-500 px-5 font-semibold text-white hover:bg-red-600 disabled:opacity-60">{loading ? "Sending…" : "Send reset link"}</button>
           </form>
-        </div>
-        <div className="m-8 flex flex-col gap-4 text-base font-medium sm:flex-row justify-center">
-          <Link
-            className="flex h-12 w-full items-center justify-center rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] md:w-[158px]"
-            href="/signup"
-          >
-            Sign Up
-          </Link>
-          <Link
-            className="flex h-12 w-full items-center justify-center whitespace-nonwrap rounded-full border border-solid border-black/[.08] px-8 transition-colors hover:border-transparent hover:bg-black/[.04] md:w-auto"
-            href="/login"
-          >
-            Back to Log In
-          </Link>
-        </div>
+          <p className="mt-6 text-center text-sm text-zinc-600">Remembered it? <Link href="/login" className="font-semibold text-red-600 hover:underline">Sign in</Link></p>
+        </section>
       </main>
-    </div>
+    </>
   );
 }
