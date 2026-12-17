@@ -7,8 +7,8 @@ const CATEGORY_TAGS = {
 };
 const ALLOWED_RADII = [5000, 10000, 25000];
 const OVERPASS_ENDPOINTS = [
-  "https://overpass-api.de/api/interpreter",
-  "https://overpass.openstreetmap.fr/api/interpreter",
+  "https://maps.vk.com/osm/tools/overpass/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
 ];
 
 function validCoordinates(lat, lon) {
@@ -142,7 +142,13 @@ async function geocodeLocation(query, userAgent) {
     cache: "no-store",
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) return { error: "OpenStreetMap location search is temporarily unavailable." };
+  if (!response.ok) {
+    console.warn("[nearby] Nominatim returned a non-success status", {
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+    });
+    return { error: "OpenStreetMap location search is temporarily unavailable." };
+  }
 
   const results = await response.json();
   const result = Array.isArray(results) ? results[0] : null;
@@ -187,7 +193,10 @@ export async function GET(request) {
       const result = await geocodeLocation(locationQuery, userAgent);
       if (result.error) return Response.json({ error: result.error }, { status: result.status || 503 });
       ({ lat, lon, label: locationLabel } = result);
-    } catch {
+    } catch (error) {
+      console.error("[nearby] Nominatim request failed", {
+        errorName: error instanceof Error ? error.name : "UnknownError",
+      });
       return Response.json({ error: "OpenStreetMap location search is temporarily unavailable." }, { status: 503 });
     }
   } else {
@@ -207,16 +216,36 @@ export async function GET(request) {
         signal: AbortSignal.timeout(18000),
       });
       upstreamResponseReceived = true;
-      if (!response.ok) continue;
+      if (!response.ok) {
+        console.warn("[nearby] Overpass endpoint returned a non-success status", {
+          endpoint,
+          status: response.status,
+          contentType: response.headers.get("content-type"),
+        });
+        continue;
+      }
 
       const contentType = response.headers.get("content-type") || "";
-      if (!contentType.includes("application/json")) continue;
+      if (!contentType.includes("application/json")) {
+        console.warn("[nearby] Overpass endpoint returned an unexpected content type", {
+          endpoint,
+          contentType,
+        });
+        continue;
+      }
 
       const data = await response.json();
-      if (!Array.isArray(data.elements)) continue;
+      if (!Array.isArray(data.elements)) {
+        console.warn("[nearby] Overpass endpoint returned an invalid response shape", { endpoint });
+        continue;
+      }
       elements = data.elements;
       break;
-    } catch {
+    } catch (error) {
+      console.error("[nearby] Overpass request failed", {
+        endpoint,
+        errorName: error instanceof Error ? error.name : "UnknownError",
+      });
       continue;
     }
   }

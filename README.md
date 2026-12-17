@@ -52,7 +52,7 @@ Configure read policies appropriate for your deployment. The review publishing r
 
 Run `supabase/migrations/20261216_add_review_auth_user_id.sql` once to attach reviews to authenticated accounts. Critiq uses email confirmation and password authentication; it does not require phone MFA, an SMS provider, or a phone-limit migration, so signup and reviews work on Supabase Free. The two-accounts-per-phone limit is disabled. If you already ran the older phone-limit migration, its table and function are unused and are not queried by the app.
 
-Nearby listings use the public OpenStreetMap/Nominatim/Overpass services and photos use directly linked Wikimedia Commons files. No API key is needed. Users can choose browser location or search by city/address; listings show only mapped names and addresses, and photos without a direct place link are not shown. Public community services have rate limits and no uptime guarantee, so a larger production deployment may need a hosted data provider.
+Nearby listings use Nominatim for geocoding and public Overpass instances operated by VK Maps and Private.coffee for place data; photos use directly linked Wikimedia Commons files. Search requests are proxied through the Critiq API route, which sends the chosen coordinates or address to these providers. No API key is needed. Users can choose browser location or search by city/address; listings show only mapped names and addresses, and photos without a direct place link are not shown. Public community services have usage limits and no uptime guarantee, so a larger production deployment may need a hosted data provider.
 
 ## Scripts
 

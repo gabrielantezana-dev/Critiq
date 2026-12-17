@@ -177,7 +177,7 @@ export default function PlaceDirectory({ category, compact = false }) {
       </div>
 
       <p className="mt-3 text-xs leading-5 text-zinc-500">
-        Your location is sent to OpenStreetMap only to run this search. Critiq does not save it to your account.
+        Your location is sent to OpenStreetMap-powered search providers to run this search. Critiq does not save it to your account.
       </p>
 
       {error && <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
